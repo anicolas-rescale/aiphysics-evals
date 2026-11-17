@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "plate-with-hole",
+  "modelType": "byom",
+  "pluginDir": "plugin",
+  "displayName": "plate-hole-analytical-byom-pilot",
+  "architecture": "BYOM / Peterson analytical surrogate",
+  "trainingTimeSeconds": 0,
+  "trainingHardwareDescription": "No GPU training (analytical Peterson surrogate)\nCoefficients fit offline",
+  "hyperparameters": {
+    "surrogate": "peterson_kt_polynomial",
+    "coeffs": "c0..c3 from coeffs.json"
+  },
+  "notes": "Pilot submission for AIPhysics Docker eval. Not a Rescale TST checkpoint."
+}

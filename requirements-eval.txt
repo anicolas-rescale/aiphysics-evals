@@ -1,0 +1,5 @@
+numpy>=1.24
+pyvista>=0.43
+# awscli for holdout download (or use boto3)
+awscli>=1.32
+boto3>=1.34
