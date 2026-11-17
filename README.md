@@ -37,12 +37,24 @@ chmod +x pack-archives.sh run_eval.sh
 That writes `dist/aiphysics-eval-runner.tgz` and a tiny analytical smoke
 submission, `dist/plate-byom-submission.tgz`. `dist/` is gitignored.
 
-## Job shape
+## Docker job
 
-The evaluation workspace runs Docker on one GPU node. Both archives are
-unpacked into the work directory, then `run_eval.sh` is the entry point.
-`runner-version.txt` is the runner revision. Bump it when scoring changes so
-a launcher uploads a fresh archive instead of reusing an old file id.
+The evaluation workspace runs Docker `latest-rescale-linux8-gpu` on one
+Grossular-1 node. The only uploaded input is the submission archive. The job
+downloads a tagged archive of this repository and runs `run_eval.sh`.
+
+The job environment supplies:
+
+- `AIPHYSICS_BENCHMARK_ID`
+- `AIPHYSICS_HOLDOUT_BUCKET`
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` when the credentials are temporary
+- `AWS_DEFAULT_REGION`
+
+`runner-version.txt` is the protocol revision. The current tag is `v16`:
+
+https://github.com/anicolas-rescale/aiphysics-evals/archive/refs/tags/v16.tar.gz
+
+Tag a new release when scoring changes, and point the job at that tag.
 
 ## Checks
 
