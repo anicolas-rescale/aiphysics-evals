@@ -28,6 +28,12 @@ from aiphysics_eval.holdout_and_score import (
 from aiphysics_eval.load_byom import instantiate_byom
 from aiphysics_eval.param_count import count_model_parameters, format_parameter_count
 
+def _case_has_score(item: dict[str, Any]) -> bool:
+    if item.get("r2_values") or item.get("field_metrics_by_metric"):
+        return True
+    return bool(item.get("global_values"))
+
+
 def _json_ready(value: Any) -> Any:
     """Drop NaN and Infinity so summary.json is strict JSON the site can parse."""
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
@@ -235,6 +241,12 @@ def main(argv: list[str] | None = None) -> int:
                 pred_globals,
                 len(item.get("r2_values", {})),
                 list(item.get("field_metrics_by_metric", {}).keys()),
+            )
+
+        if not any(_case_has_score(item) for item in scored):
+            raise RuntimeError(
+                "No holdout case produced a score. "
+                "Refusing to write an empty summary."
             )
 
         write_rescale_style_outputs(out_dir, scored)

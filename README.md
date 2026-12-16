@@ -50,9 +50,9 @@ The job environment supplies:
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` when the credentials are temporary
 - `AWS_DEFAULT_REGION`
 
-`runner-version.txt` is the protocol revision. The current tag is `v16`:
+`runner-version.txt` is the protocol revision. The current tag is `v17`:
 
-https://github.com/anicolas-rescale/aiphysics-evals/archive/refs/tags/v16.tar.gz
+https://github.com/anicolas-rescale/aiphysics-evals/archive/refs/tags/v17.tar.gz
 
 Tag a new release when scoring changes, and point the job at that tag.
 

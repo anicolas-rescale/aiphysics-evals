@@ -13,6 +13,7 @@ from aiphysics_eval.benchmark_eval_config import (
 )
 from aiphysics_eval.holdout_and_score import (
     field_r2,
+    find_case_mesh,
     principal_max_plane_stress,
     rel_l2_against_train_mean,
     relative_l1,
@@ -24,6 +25,22 @@ from aiphysics_eval.benchmark_eval_config import FieldMetricConfig
 
 
 class MetricFunctionTests(unittest.TestCase):
+    def test_find_case_mesh_skips_appledouble_sidecar(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "case150"
+            case.mkdir()
+            sidecar = case / "._case_data.vtp"
+            real = case / "case_data.vtp"
+            sidecar.write_bytes(b"not a mesh")
+            real.write_bytes(b"mesh")
+            macosx = case / "__MACOSX" / "._case_data.vtp"
+            macosx.parent.mkdir()
+            macosx.write_bytes(b"not a mesh")
+            self.assertEqual(find_case_mesh(case), real)
+
     def test_perfect_prediction(self) -> None:
         truth = np.array([1.0, 2.0, 3.0])
         self.assertAlmostEqual(field_r2(truth, truth), 1.0)

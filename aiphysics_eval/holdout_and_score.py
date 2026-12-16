@@ -226,11 +226,22 @@ def _truth_globals_from_row(
     return out
 
 
+def _is_appledouble(path: Path) -> bool:
+    """macOS tar sidecars. ``._case_data.vtp`` sorts before the real mesh."""
+    if path.name.startswith("._"):
+        return True
+    return "__MACOSX" in path.parts
+
+
 def find_case_mesh(case_dir: Path) -> Path | None:
     if not case_dir.is_dir():
         return None
     for pattern in ("*.vtp", "*.vtu", "*.vtm", "*.vtk"):
-        hits = sorted(case_dir.rglob(pattern))
+        hits = [
+            path
+            for path in sorted(case_dir.rglob(pattern))
+            if not _is_appledouble(path)
+        ]
         if hits:
             return hits[0]
     return None
