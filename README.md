@@ -10,12 +10,12 @@ the holdout, and writes `results/summary.json` plus `results/evaluation/`.
 ## What is not in this repository
 
 Holdout cases, model weights, cloud credentials, and bucket policies are not
-here. `aiphysics_eval/data/mixingtank_train_mean.npy` is the published
-training-set mean used by the 4,096-node Mixing Tank rel-L2 definition. The
-two full-node packs, `mixingtank-full-mesh-same-steps` and
-`mixingtank-full-mesh-dt02`, use the same density score and look for their
-own mean files beside it. A missing mean skips rel-L2. It is not a
-holdout case. The runner downloads a holdout only when the job environment sets
+here. Mixing Tank rel-L2 divides by the mean training density at each node.
+`mixingtank_train_mean.npy` is that field on the 4,096-node pack.
+`mixingtank_full_mesh_same_steps_train_mean.npy` and
+`mixingtank_full_mesh_dt02_train_mean.npy` are the same field on the
+517,273-node packs, from the training cases only. These files are not
+holdout cases. The runner downloads a holdout only when the job environment sets
 `AIPHYSICS_HOLDOUT_BUCKET` and provides credentials that can read that bucket.
 Those values are injected by the evaluation workspace when the job starts.
 They are not stored in git.
