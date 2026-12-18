@@ -77,6 +77,8 @@ HOLDOUT_KEY_BY_BENCHMARK = {
     "blendednet-geometry-holdout": "blendednet/holdout-v1.tar.zst",
     "blendednet-super-scarce": "blendednet/holdout-v1.tar.zst",
     "mixingtank-scenario-holdout": "mixingtank/holdout-v1.tar.zst",
+    "mixingtank-full-mesh-same-steps": "mixingtank/full-mesh-same-steps-holdout-v1.tar.gz",
+    "mixingtank-full-mesh-dt02": "mixingtank/full-mesh-dt02-holdout-v1.tar.gz",
 }
 
 
@@ -296,9 +298,25 @@ def rel_l2_against_train_mean(
     return numer / denom
 
 
-def load_mixingtank_train_mean() -> np.ndarray | None:
-    """Mean training density on the 4,096 subsample nodes (mean_sub)."""
-    path = Path(__file__).resolve().parent / "data" / "mixingtank_train_mean.npy"
+_MIXINGTANK_TRAIN_MEAN_FILE = {
+    "mixingtank-scenario-holdout": "mixingtank_train_mean.npy",
+    "mixingtank-full-mesh-same-steps": "mixingtank_full_mesh_same_steps_train_mean.npy",
+    "mixingtank-full-mesh-dt02": "mixingtank_full_mesh_dt02_train_mean.npy",
+}
+
+
+def load_mixingtank_train_mean(
+    benchmark_id: str = "mixingtank-scenario-holdout",
+) -> np.ndarray | None:
+    """Mean training density at each node of this pack.
+
+    The 4,096-node file is mean_sub. A full-node pack needs its own file.
+    A missing file skips rel-L2 rather than scoring against the wrong mesh.
+    """
+    name = _MIXINGTANK_TRAIN_MEAN_FILE.get(
+        benchmark_id, "mixingtank_train_mean.npy"
+    )
+    path = Path(__file__).resolve().parent / "data" / name
     if not path.is_file():
         logger.warning("Missing mixing-tank train mean at %s", path)
         return None
@@ -597,6 +615,7 @@ def score_mesh_fields(
     field_cfg: FieldMetricConfig,
     output_point_fields: tuple[str, ...],
     train_mean: np.ndarray | None = None,
+    record_pooled: bool = False,
 ) -> tuple[dict[str, float], dict[str, float | None]]:
     """Return per-component R² keys and Andre metrics for one registry field metric."""
     point_data = _mesh_point_data(mesh)
@@ -622,6 +641,7 @@ def score_mesh_fields(
             rel2 = rel_l2_against_train_mean(truth_arr, pred_arr, train_mean)
             if rel2 == rel2:
                 rel_l2_values.append(float(rel2))
+        if record_pooled:
             truth_f = np.asarray(truth_arr, dtype=np.float64).ravel()
             pred_f = np.asarray(pred_arr, dtype=np.float64).ravel()
             if truth_f.size and truth_f.shape == pred_f.shape:
@@ -718,13 +738,16 @@ def score_case(
             field_metrics_by_metric[field_cfg.metric_name] = andre
             continue
 
+        is_mixingtank = cfg.benchmark_id.startswith("mixingtank")
         train_mean = (
-            load_mixingtank_train_mean()
-            if cfg.benchmark_id.startswith("mixingtank")
-            else None
+            load_mixingtank_train_mean(cfg.benchmark_id) if is_mixingtank else None
         )
         component_r2, andre = score_mesh_fields(
-            mesh, field_cfg, output_point_fields, train_mean=train_mean
+            mesh,
+            field_cfg,
+            output_point_fields,
+            train_mean=train_mean,
+            record_pooled=is_mixingtank,
         )
         r2_values.update(component_r2)
         protocol = cfg.source_protocol

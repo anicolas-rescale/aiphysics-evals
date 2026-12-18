@@ -321,6 +321,26 @@ class ScoreCaseTests(unittest.TestCase):
         self.assertIsNotNone(andre["relative_l1"])
         self.assertIsNotNone(andre["rmse"])
 
+    def test_full_mesh_packs_share_the_density_score(self) -> None:
+        from aiphysics_eval.benchmark_eval_config import get_benchmark_config
+        from aiphysics_eval.holdout_and_score import HOLDOUT_KEY_BY_BENCHMARK
+
+        base = get_benchmark_config("mixingtank-scenario-holdout")
+        expected_keys = {
+            "mixingtank-full-mesh-same-steps": "mixingtank/full-mesh-same-steps-holdout-v1.tar.gz",
+            "mixingtank-full-mesh-dt02": "mixingtank/full-mesh-dt02-holdout-v1.tar.gz",
+        }
+        for benchmark_id, holdout_key in expected_keys.items():
+            cfg = get_benchmark_config(benchmark_id)
+            self.assertEqual(cfg.holdout_splits, base.holdout_splits)
+            self.assertEqual(cfg.parameter_keys, base.parameter_keys)
+            self.assertEqual(cfg.scalar_metrics, base.scalar_metrics)
+            self.assertEqual(
+                tuple(m.metric_name for m in cfg.field_metrics),
+                tuple(m.metric_name for m in base.field_metrics),
+            )
+            self.assertEqual(HOLDOUT_KEY_BY_BENCHMARK[benchmark_id], holdout_key)
+
 
 if __name__ == "__main__":
     unittest.main()

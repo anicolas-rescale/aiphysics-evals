@@ -429,20 +429,27 @@ WINDSOR_SUPER_SCARCE = _windsor("windsorml-super-scarce")
 BLENDED_GEOMETRY = _blended("blendednet-geometry-holdout")
 BLENDED_SUPER_SCARCE = _blended("blendednet-super-scarce")
 
-MIXINGTANK = BenchmarkEvalConfig(
-    benchmark_id="mixingtank-scenario-holdout",
+def _mixingtank(benchmark_id: str) -> BenchmarkEvalConfig:
     # Validation is in the holdout archive and stays out of the published number.
-    holdout_splits=("test",),
-    parameter_keys=("mu", "t"),
-    scalar_metrics=(),
-    field_metrics=(
-        FieldMetricConfig(
-            metric_name="Density (nodal)",
-            truth_field="density",
-            r2_field_key="density",
+    # All three packs score density the same way.
+    return BenchmarkEvalConfig(
+        benchmark_id=benchmark_id,
+        holdout_splits=("test",),
+        parameter_keys=("mu", "t"),
+        scalar_metrics=(),
+        field_metrics=(
+            FieldMetricConfig(
+                metric_name="Density (nodal)",
+                truth_field="density",
+                r2_field_key="density",
+            ),
         ),
-    ),
-)
+    )
+
+
+MIXINGTANK = _mixingtank("mixingtank-scenario-holdout")
+MIXINGTANK_FULL_SAME_STEPS = _mixingtank("mixingtank-full-mesh-same-steps")
+MIXINGTANK_FULL_DT02 = _mixingtank("mixingtank-full-mesh-dt02")
 
 BENCHMARK_EVAL_CONFIG: dict[str, BenchmarkEvalConfig] = {
     cfg.benchmark_id: cfg
@@ -485,6 +492,8 @@ BENCHMARK_EVAL_CONFIG: dict[str, BenchmarkEvalConfig] = {
         BLENDED_GEOMETRY,
         BLENDED_SUPER_SCARCE,
         MIXINGTANK,
+        MIXINGTANK_FULL_SAME_STEPS,
+        MIXINGTANK_FULL_DT02,
     )
 }
 
